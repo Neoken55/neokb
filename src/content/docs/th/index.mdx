@@ -1,0 +1,23 @@
+---
+title: neokb
+description: คลังความรู้สาธารณะและสวนดิจิทัล บันทึกที่เชื่อมโยงและเติบโตไปตามเวลา
+template: splash
+hero:
+  tagline: บันทึกที่เชื่อมโยง เติบโต และต่อยอดไปตามเวลา
+  actions:
+    - text: เริ่มต้นที่นี่
+      link: /th/start-here/
+      icon: right-arrow
+    - text: สำรวจกราฟ
+      link: /th/graph/
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+<CardGrid>
+  <LinkCard title="เริ่มต้นที่นี่" description="สวนนี้คืออะไรและอ่านอย่างไร" href="/th/start-here/" />
+  <LinkCard title="บันทึก" description="ความคิดย่อยที่เชื่อมโยงกัน" href="/th/notes/digital-garden/" />
+  <LinkCard title="กราฟ" description="ดูบันทึกทั้งหมดและการเชื่อมโยง" href="/th/graph/" />
+  <LinkCard title="แท็ก" description="เลือกอ่านตามหัวข้อ" href="/th/tags/" />
+</CardGrid>

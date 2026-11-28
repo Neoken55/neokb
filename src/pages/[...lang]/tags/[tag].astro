@@ -1,0 +1,21 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { slug as githubSlug } from 'github-slugger';
+import { getKb, t, type Locale, type KbNode } from '../../../lib/kb';
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of [undefined, 'th'] as const) {
+    const kb = await getKb(lang === 'th' ? 'th' : 'root');
+    for (const [tag, notes] of kb.tags) paths.push({ params: { lang, tag: githubSlug(tag) }, props: { tag, notes } });
+  }
+  return paths;
+}
+const { tag, notes } = Astro.props as { tag: string; notes: KbNode[] };
+const locale: Locale = Astro.params.lang === 'th' ? 'th' : 'root';
+---
+<StarlightPage frontmatter={{ title: `#${tag}`, description: `${t[locale].taggedWith} #${tag}`, tableOfContents: false }}>
+  <p>{notes.length} {t[locale].notes} · <a href={locale === 'th' ? '/th/tags/' : '/tags/'}>{t[locale].allTags}</a></p>
+  <ul>
+    {notes.map((n) => <li><a href={n.url}>{n.title}</a>{n.description && <> — {n.description}</>}</li>)}
+  </ul>
+</StarlightPage>

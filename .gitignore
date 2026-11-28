@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.env
+.env.*
+.DS_Store
+# Obsidian per-device state
+src/content/docs/.obsidian/workspace*.json
+src/content/docs/.obsidian/cache
+src/content/docs/.trash/

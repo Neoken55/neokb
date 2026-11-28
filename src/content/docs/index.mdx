@@ -1,0 +1,23 @@
+---
+title: neokb
+description: A public knowledge base and digital garden — notes that link, grow and connect over time.
+template: splash
+hero:
+  tagline: Notes that link, grow and connect over time.
+  actions:
+    - text: Start here
+      link: /start-here/
+      icon: right-arrow
+    - text: Explore the graph
+      link: /graph/
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+<CardGrid>
+  <LinkCard title="Start here" description="What this garden is and how to read it." href="/start-here/" />
+  <LinkCard title="Notes" description="Atomic ideas, linked to each other." href="/notes/digital-garden/" />
+  <LinkCard title="Graph" description="See every note and its connections." href="/graph/" />
+  <LinkCard title="Tags" description="Browse by topic." href="/tags/" />
+</CardGrid>

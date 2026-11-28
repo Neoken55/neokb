@@ -1,0 +1,13 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getKb, t, tagUrl, type Locale } from '../../../lib/kb';
+export function getStaticPaths() { return [{ params: { lang: undefined } }, { params: { lang: 'th' } }]; }
+const locale: Locale = Astro.params.lang === 'th' ? 'th' : 'root';
+const kb = await getKb(locale);
+const tags = [...kb.tags.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+---
+<StarlightPage frontmatter={{ title: t[locale].allTags, tableOfContents: false }}>
+  <ul class="kb-tag-cloud not-content">
+    {tags.map(([tag, notes]) => <li><a class="kb-tag" href={tagUrl(tag, locale)}>#{tag} <span>{notes.length}</span></a></li>)}
+  </ul>
+</StarlightPage>

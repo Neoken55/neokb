@@ -1,0 +1,34 @@
+---
+import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+import { getKb, baseIdOf, tagUrl, t, type Locale } from '../lib/kb';
+
+const route = Astro.locals.starlightRoute;
+const locale: Locale = route.locale === 'th' ? 'th' : 'root';
+const rawId = route.id || 'index';
+const baseId = rawId === 'th' ? 'index' : baseIdOf(rawId);
+const kb = await getKb(locale);
+const backlinks = kb.backlinks.get(baseId) ?? [];
+const tags: string[] = (route.entry.data as any).tags ?? [];
+const L = t[locale];
+---
+<Default><slot /></Default>
+{(tags.length > 0 || backlinks.length > 0) && (
+  <aside class="kb-meta not-content">
+    {tags.length > 0 && (
+      <div class="kb-tags">
+        <span class="kb-label">{L.tags}</span>
+        {tags.map((tag) => <a class="kb-tag" href={tagUrl(tag, locale)}>#{tag}</a>)}
+      </div>
+    )}
+    {backlinks.length > 0 && (
+      <div class="kb-backlinks">
+        <span class="kb-label">{L.backlinks} ({backlinks.length})</span>
+        <ul>
+          {backlinks.map((n) => (
+            <li><a href={n.url}>{n.title}</a>{n.description && <span class="kb-desc"> — {n.description}</span>}</li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </aside>
+)}

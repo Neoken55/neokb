@@ -1,0 +1,27 @@
+:root {
+  --sl-font: system-ui, -apple-system, 'Segoe UI', 'Noto Sans Thai', 'Noto Sans', 'Leelawadee UI', Tahoma, sans-serif;
+}
+:lang(th) { line-height: 1.8; }
+
+.wikilink { text-decoration-style: dotted; }
+.wikilink-missing { color: var(--sl-color-gray-3); border-bottom: 1px dashed currentColor; cursor: help; }
+
+.kb-meta { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--sl-color-hairline); display: grid; gap: 1rem; font-size: var(--sl-text-sm); }
+.kb-label { display: block; font-weight: 600; color: var(--sl-color-gray-2); margin-bottom: 0.4rem; }
+.kb-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: baseline; }
+.kb-tags .kb-label { width: 100%; }
+.kb-tag { display: inline-block; padding: 0.1rem 0.6rem; border: 1px solid var(--sl-color-hairline-shade); border-radius: 999px; text-decoration: none; color: var(--sl-color-text-accent); }
+.kb-tag:hover { border-color: var(--sl-color-text-accent); }
+.kb-tag span { color: var(--sl-color-gray-3); margin-left: 0.25rem; }
+.kb-backlinks ul { margin: 0; padding-left: 1.1rem; }
+.kb-backlinks a { color: var(--sl-color-text-accent); }
+.kb-desc { color: var(--sl-color-gray-3); }
+.kb-tag-cloud { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+#kb-graph { height: 70vh; min-height: 420px; border: 1px solid var(--sl-color-hairline); border-radius: 0.5rem; overflow: hidden; background: var(--sl-color-bg-nav); }
+#kb-graph line { stroke: var(--sl-color-gray-5); stroke-width: 1.2; transition: opacity 0.15s; }
+#kb-graph line.hot { stroke: var(--sl-color-accent); stroke-width: 2; }
+#kb-graph .node { cursor: pointer; transition: opacity 0.15s; }
+#kb-graph .node circle { fill: var(--sl-color-accent); stroke: var(--sl-color-bg); stroke-width: 1.5; }
+#kb-graph .node text { fill: var(--sl-color-text); font-size: 11px; pointer-events: none; }
+#kb-graph .dim { opacity: 0.15; }

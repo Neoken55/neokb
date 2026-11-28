@@ -1,0 +1,57 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getKb, t, type Locale } from '../../lib/kb';
+export function getStaticPaths() { return [{ params: { lang: undefined } }, { params: { lang: 'th' } }]; }
+const locale: Locale = Astro.params.lang === 'th' ? 'th' : 'root';
+const kb = await getKb(locale);
+const data = { nodes: kb.nodes.filter((n) => n.id !== 'index').map(({ id, title, url, tags }) => ({ id, title, url, tags })), edges: kb.edges.filter((e) => e.source !== 'index' && e.target !== 'index') };
+---
+<StarlightPage frontmatter={{ title: t[locale].graph, description: t[locale].graphIntro, tableOfContents: false }}>
+  <p>{t[locale].graphIntro}</p>
+  <div id="kb-graph" class="not-content" aria-label={t[locale].graph}></div>
+  <script type="application/json" id="kb-graph-data" set:html={JSON.stringify(data)} />
+</StarlightPage>
+
+<script>
+  import { forceSimulation, forceLink, forceManyBody, forceCenter, forceCollide } from 'd3-force';
+  import { select } from 'd3-selection';
+  import { zoom } from 'd3-zoom';
+  import { drag } from 'd3-drag';
+
+  const el = document.getElementById('kb-graph')!;
+  const data = JSON.parse(document.getElementById('kb-graph-data')!.textContent || '{}');
+  const W = el.clientWidth, H = el.clientHeight;
+  const degree = new Map<string, number>();
+  for (const e of data.edges) { degree.set(e.source, (degree.get(e.source) ?? 0) + 1); degree.set(e.target, (degree.get(e.target) ?? 0) + 1); }
+  const r = (d: any) => 5 + Math.sqrt(degree.get(d.id) ?? 0) * 3;
+
+  const svg = select(el).append('svg').attr('viewBox', [-W / 2, -H / 2, W, H].join(' ')).attr('width', '100%').attr('height', '100%');
+  const g = svg.append('g');
+  svg.call(zoom<SVGSVGElement, unknown>().scaleExtent([0.2, 4]).on('zoom', (ev) => g.attr('transform', ev.transform)) as any);
+
+  const link = g.append('g').attr('class', 'links').selectAll('line').data(data.edges).join('line');
+  const node = g.append('g').selectAll('g').data(data.nodes).join('g').attr('class', 'node');
+  node.append('circle').attr('r', r);
+  node.append('text').text((d: any) => d.title).attr('x', (d: any) => r(d) + 4).attr('dy', '0.35em');
+  node.on('click', (_, d: any) => { location.href = d.url; });
+  node.on('mouseenter', (_, d: any) => {
+    const near = new Set([d.id]);
+    for (const e of data.edges) { if (e.source.id === d.id) near.add(e.target.id); if (e.target.id === d.id) near.add(e.source.id); }
+    node.classed('dim', (n: any) => !near.has(n.id));
+    link.classed('hot', (e: any) => e.source.id === d.id || e.target.id === d.id).classed('dim', (e: any) => e.source.id !== d.id && e.target.id !== d.id);
+  }).on('mouseleave', () => { node.classed('dim', false); link.classed('hot', false).classed('dim', false); });
+
+  const sim = forceSimulation(data.nodes)
+    .force('link', forceLink(data.edges).id((d: any) => d.id).distance(70))
+    .force('charge', forceManyBody().strength(-220))
+    .force('center', forceCenter(0, 0))
+    .force('collide', forceCollide().radius((d: any) => r(d) + 6))
+    .on('tick', () => {
+      link.attr('x1', (d: any) => d.source.x).attr('y1', (d: any) => d.source.y).attr('x2', (d: any) => d.target.x).attr('y2', (d: any) => d.target.y);
+      node.attr('transform', (d: any) => `translate(${d.x},${d.y})`);
+    });
+  node.call(drag<any, any>()
+    .on('start', (ev, d) => { if (!ev.active) sim.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
+    .on('drag', (ev, d) => { d.fx = ev.x; d.fy = ev.y; })
+    .on('end', (ev, d) => { if (!ev.active) sim.alphaTarget(0); d.fx = null; d.fy = null; }) as any);
+</script>
